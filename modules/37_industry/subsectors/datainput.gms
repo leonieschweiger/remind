@@ -719,23 +719,6 @@ $ifthen.cm_subsec_model_chemicals "%cm_subsec_model_chemicals%" == "processes"
 
 !! 1 / (sm_TWa_2_MWh/sm_giga_2_non) unit conversion: MWh/t output -> TWa/Gt output
 
-!! should not be needed anymore
-!!p37_specFeDemTarget("fesos","chemOld","standard")  = 1.5 / (sm_TWa_2_MWh/sm_giga_2_non);
-!!p37_specFeDemTarget("fegas","chemOld","standard")  = 3.0 / (sm_TWa_2_MWh/sm_giga_2_non);
-!!p37_specFeDemTarget("fehos","chemOld","standard")  = 3.9 / (sm_TWa_2_MWh/sm_giga_2_non);
-!!p37_specFeDemTarget("feels","chemOld","standard")  = 2.4 / (sm_TWa_2_MWh/sm_giga_2_non);
-
-!!p37_specFeDemTarget("fesos","chemElec","standard")  = 1.2 / (sm_TWa_2_MWh/sm_giga_2_non);
-!!p37_specFeDemTarget("fegas","chemElec","standard")  = 2.7 / (sm_TWa_2_MWh/sm_giga_2_non);
-!!p37_specFeDemTarget("fehos","chemElec","standard")  = 3.3 / (sm_TWa_2_MWh/sm_giga_2_non);
-!!p37_specFeDemTarget("feels","chemElec","standard")  = 3.6 / (sm_TWa_2_MWh/sm_giga_2_non);
-
-!!p37_specFeDemTarget("fesos","chemH2","standard")  = 1.2 / (sm_TWa_2_MWh/sm_giga_2_non);
-!!p37_specFeDemTarget("fegas","chemH2","standard")  = 2.7 / (sm_TWa_2_MWh/sm_giga_2_non);
-!!p37_specFeDemTarget("fehos","chemH2","standard")  = 3.3 / (sm_TWa_2_MWh/sm_giga_2_non);
-!!p37_specFeDemTarget("feh2s","chemH2","standard")  = 2.1 / (sm_TWa_2_MWh/sm_giga_2_non);   
-!!p37_specFeDemTarget("feels","chemH2","standard")  = 1.8 / (sm_TWa_2_MWh/sm_giga_2_non); 
-
 p37_specFeDemTarget("fehos","stCrNg","standard")  = 15.8 / (sm_TWa_2_MWh/sm_giga_2_non);  !! Source: Yang, M., & You, F. (2017). Table1 NGL input/(Ethylene + By Products)
 !!p37_specFeDemTarget("fegas","stCrNg","standard")  = 2.8 / (sm_TWa_2_MWh/sm_giga_2_non);   !! Source: Yang, M., & You, F. (2017). Table1 External Energy input/(Ethylene + By Products)
 p37_specFeDemTarget("fegas","stCrNg","standard")  = 0.60 / (sm_TWa_2_MWh/sm_giga_2_non);   !! Source: Yang, M., & You, F. (2017). Table1 (External Energy input - Hydrogen Output)/(Ethylene + By Products)
@@ -925,7 +908,7 @@ pm_outflowPrcHist(tall,all_regi,all_te,opmoPrc) = 0.;
 $endif.cm_subsec_model_chemicals
 $ifthen.cm_subsec_model_chemicals "%cm_subsec_model_chemicals%" == "processes"
 Parameter
-  pm_outflowPrcHist(tall,all_regi,all_te,opmoPrc) "material flows per production route in 2020 [Gt or GtN for fertilizer]"
+  pm_outflowPrcHist(tall,all_regi,all_te,opmoPrc) "material flows per production route in 2005-2020 [Gt or GtN for fertilizer, otherChem: trn$2017]"
   /
 $ondelim
 $include "./modules/37_industry/subsectors/input/pm_outflowPrcHist_chemicals.cs4r";
@@ -934,40 +917,24 @@ $offdelim
 ;
 $endif.cm_subsec_model_chemicals
 
-$ifthen.cm_subsec_model_chemicals "%cm_subsec_model_chemicals%" == "ces"
-p37_mat2ue(tall,all_regi,all_enty,all_in) = 0.;
-$endif.cm_subsec_model_chemicals
+p37_mat2ue(all_enty,all_in) = 0.;
 $ifthen.cm_subsec_model_chemicals "%cm_subsec_model_chemicals%" == "processes"
+!! ue_chemicals is measured in value added (trn$2017), whilst material is measured in Gt,
+!! so mat2ue is the price of material in trn$2017/Gt = 2017$/kg (2017$/kgN for fertilizer, 1 for otherChem).
+!! Global and time-constant, sources documented in mrindustry (inst/extdata/mat2ue_chemicals.csv)
 Parameter
-  p37_mat2ueLookup(tall,all_regi,all_enty,all_in, all_LU_emi_scen, all_rcp_scen) "conversion factors [2017$/kg or 2017$/kgN] for 2020-2050 to convert material [Gt or GtN] into UE [trn$2017]"
+  f37_mat2ue(all_enty,all_in) "conversion factors [2017$/kg or 2017$/kgN] to convert material [Gt or GtN] into UE [trn$2017]"
   /
 $ondelim
-$include "./modules/37_industry/subsectors/input/p37_mat2ue_chemicals.cs4r";
+$include "./modules/37_industry/subsectors/input/f37_mat2ue_chemicals.cs4r";
 $offdelim
   /
 ;
-!! select mat2ue conversion fators from look-up table according to SSP and RCP (fertilizer demand projections from MagPie vary with SSP and RCP)
-p37_mat2ue(t,regi,mat,in) = p37_mat2ueLookup(t,regi,mat,in,"%cm_LU_emi_scen%","%cm_rcp_scen%");
-
-!! constant before IEA report temporal scope
-p37_mat2ue(t,regi,mat,in)$(t.val lt 2020) = p37_mat2ue("2020",regi,mat,in);
-
-!! ue_chemicals is measured in value_added (trn$2017), whilst material is measured in Gt
-!! So this is the price of material in trn$2017/Gt = $2017/kg
-
-!! new calculation value added: Global plastic production volume 400.3 Mt Global plastic market size 712bn USD in 2022 https://www.statista.com/topics/5266/plastics-industry/#:~:text=Since%20the%20mass%20production%20of%20plastic%20products%20began,to%20experience%20considerable%20growth%20over%20the%20next%20decade.
-
-!!TODO QIanzhi: Change to 2017$
-!!p37_mat2ue(t,all_regi,"hvc","ue_chemicals") = 0.66; !!2017$/kg Source: https://businessanalytiq,com/procurementanalytics/index/ethylene-price-index/
-!!p37_mat2ue("fertilizer","ue_chemicals") = 0.73; !!2017$/kgN Source: https://farmdocdaily,illinois,edu/wp-content/uploads/2023/06/06132023_fig1,png 2020 Global Average
-!!p37_mat2ue("methFinal","ue_chemicals") = 0.37; !!2017$/kg Source: https://www,methanex,com/about-methanol/pricing/ 2020 Global Average
-!!p37_mat2ue("ammoFinal","ue_chemicals") = 0.69; !!2017$/kg Source: https://businessanalytiq,com/procurementanalytics/index/ammonia-price-index/ 2020 Global Average
-p37_mat2ue(t,all_regi,"otherChem","ue_chemicals") = 1.;
+p37_mat2ue(mat,in)$(mat2ue(mat,in) AND sameas(in,"ue_chemicals")) = f37_mat2ue(mat,in);
 $endif.cm_subsec_model_chemicals
 $ifthen.cm_subsec_model_steel "%cm_subsec_model_steel%" == "processes"
-
-p37_mat2ue(t,all_regi,"sesteel","ue_steel_secondary") = 1.;
-p37_mat2ue(t,all_regi,"prsteel","ue_steel_primary")   = 1.;
+p37_mat2ue("sesteel","ue_steel_secondary") = 1.;
+p37_mat2ue("prsteel","ue_steel_primary")   = 1.;
 $endif.cm_subsec_model_steel
 
 *** --------------------------------
@@ -976,60 +943,42 @@ pm_specFeDem(tall,all_regi,all_enty,all_te,opmoPrc) = 0.;
 p37_matFlowHist(tall,all_regi,mat) = 0.;
 
 $ifthen.cm_subsec_model_chemicals "%cm_subsec_model_chemicals%" == "processes"
-!! HOT FIX
-!! AmmoniaFinal equals total ammonia minus fertilizer ammonia
-!! can this be deleted? (recalculated from mrindustry to avoid rounding errors)
-pm_outflowPrcHist("2020",regi,"amToFinal","standard")
-  = sum((tePrc2matOut(tePrc,opmoPrc,mat))$(sameas("ammonia",mat)),
-    pm_outflowPrcHist("2020",regi,tePrc,opmoPrc))
-  - (pm_outflowPrcHist("2020",regi,"fertProd","standard")
-  * p37_specMatDem("ammonia","fertProd","standard"))
-  ;
-!! same for methanol
-pm_outflowPrcHist("2020",regi,"meToFinal","standard")
-  = sum((tePrc2matOut(tePrc,opmoPrc,mat))$(sameas("methanol",mat)),
-    pm_outflowPrcHist("2020",regi,tePrc,opmoPrc))
-  - (pm_outflowPrcHist("2020",regi,"mtoMta","standard")
-  * p37_specMatDem("methanol","mtoMta","standard"))
-  ;
+!! historic production volumes 2005-2020 per route are calculated in mrindustry (calcAllChemicalRoutes_2005to2020),
+!! including exactly closed ammonia and methanol balances and consistency with the UE shares
 
-!! 1. Correct pm_outflowPrcHist, such that sum is consistent with UE
-!! can this be deleted?
-p37_ueHistTmp("2020",regi)
-  = sum((tePrc2matOut(tePrc,opmoPrc,mat), mat2ue(mat,in))$(sameas("ue_chemicals",in)),
-         pm_outflowPrcHist("2020",regi,tePrc,opmoPrc)
-         * p37_mat2ue("2020",regi,mat,in)
-    );
-
-pm_outflowPrcHist("2020",regi,tePrc,opmoPrc)$(secInd37_tePrc("chemicals",tePrc))
-  = pm_outflowPrcHist("2020",regi,tePrc,opmoPrc)
-  * pm_fedemandInd("2020",regi,"ue_chemicals")
-  / p37_ueHistTmp("2020",regi);
-
-!! 2. scale 2005 to 2015 with ue_chemicals
-!! can this be deleted?
-loop(t$(t.val ge 2005 AND t.val le 2015),
-  pm_outflowPrcHist(t,regi,tePrc,opmoPrc)
-  = pm_outflowPrcHist("2020",regi,tePrc,opmoPrc)
-  * pm_fedemandInd(t,regi,"ue_chemicals")
-  / pm_fedemandInd("2020",regi,"ue_chemicals");
-);
-
-
-!! 3. Calc MatflowHist
-!! can this be deleted?
+!! total historic material flow per material (needed for p37_teMatShareHist)
 p37_matFlowHist(t,regi,mat) =
-sum(tePrc2matOut(tePrc,opmoPrc,mat),
-      pm_outflowPrcHist(t,regi,tePrc,opmoPrc)
-    )
+  sum(tePrc2matOut(tePrc,opmoPrc,mat),
+    pm_outflowPrcHist(t,regi,tePrc,opmoPrc)
+  )
 ;
-!! 4. Calc ue_share
-!! can this be deleted?
-p37_ue_share(t,regi,mat,in)$(mat2ue(mat,in) AND sameas(in,"ue_chemicals") AND t.val le 2020) =
-  (p37_mat2ue(t,regi,mat,in) * p37_matFlowHist(t,regi,mat))
-  / pm_cesdata(t,regi,in,"quantity");
+
+!! UE shares of the chemical products: UE per product (pm_ueChem, from mrindustry calcAllChemicalUe_2005to2150)
+!! divided by total chemicals UE. Time-dependent as the material projections differ from the total UE projection.
+p37_ue_share(t,regi,mat,"ue_chemicals")$(mat2ue(mat,"ue_chemicals") AND sum(all_enty, pm_ueChem(t,regi,all_enty)))
+  = pm_ueChem(t,regi,mat)
+  / sum(all_enty, pm_ueChem(t,regi,all_enty))
 ;
-p37_ue_share(t,regi,mat,in)$(t.val gt 2020) = p37_ue_share("2020",regi,mat,in);
+
+!! consistency checks of the historic data (historic production is fixed, see bounds.gms)
+!! (a) closed ammonia and methanol balances
+loop((t,regi,mat)$(t.val ge 2005 AND t.val le 2020 AND (sameas(mat,"ammonia") OR sameas(mat,"methanol"))),
+  if(abs(p37_matFlowHist(t,regi,mat)
+         - sum(tePrc2matIn(tePrc,opmoPrc,mat), p37_specMatDem(mat,tePrc,opmoPrc) * pm_outflowPrcHist(t,regi,tePrc,opmoPrc)))
+     gt 1e-6 * max(1e-6, p37_matFlowHist(t,regi,mat)),
+    display p37_matFlowHist, pm_outflowPrcHist;
+    abort "historic ammonia or methanol balance in pm_outflowPrcHist does not close, check mrindustry calcAllChemicalRoutes_2005to2020";
+  );
+);
+!! (b) UE of the historic material flows equals total chemicals UE, otherwise q37_mat2ue is infeasible
+loop((t,regi)$(t.val ge 2005 AND t.val le 2020),
+  if(abs(sum(mat2ue(mat,"ue_chemicals"), p37_mat2ue(mat,"ue_chemicals") * p37_matFlowHist(t,regi,mat))
+         - sum(mat2ue(mat,"ue_chemicals"), pm_ueChem(t,regi,mat)))
+     gt 1e-6 * sum(mat2ue(mat,"ue_chemicals"), pm_ueChem(t,regi,mat)),
+    display p37_matFlowHist, pm_ueChem;
+    abort "UE of historic chemical material flows is inconsistent with pm_ueChem, check mrindustry calcAllChemicalFlows_2005to2020 and calcAllChemicalUe_2005to2150";
+  );
+);
 $endif.cm_subsec_model_chemicals
 
 $ifthen.cm_subsec_model_steel "%cm_subsec_model_steel%" == "processes"
@@ -1087,45 +1036,21 @@ loop((regi,matFin(mat))$(NOT mat2ue(mat,"ue_chemicals")),
 *** --------------------------------
 
 $ifthen.cm_subsec_model_chemicals "%cm_subsec_model_chemicals%" == "processes"
+!! historic (2005-2020) specific FE demand per chemicals route [GJ/t = EJ/Gt, otherChem: EJ/trn$2017], calculated in
+!! mrindustry (calcAllChemicalSpecFeDemand_2005to2020): BAT targets scaled with regional energy intensities for the
+!! conventional routes; otherChem from total chemicals FE minus FE of all other routes.
+!! Used for all routes and regions, also where a route has no historic production, so that all routes converge from the
+!! regional 2020 level to the BAT target after 2020 (routes without data, e.g. meSyBio, fall back to the target).
 Parameter
-  p37_demFePrcHist(tall,all_regi,all_te,opmoPrc,all_enty) "total FE demand [EJ] per process in 2005-2020 (calculated from specific FE demand and production volume)"
+  f37_specFeDem(tall,all_regi,all_te,opmoPrc,all_enty) "historic specific FE demand of chemicals routes [EJ/Gt, otherChem: EJ/trn$2017]"
   /
 $ondelim
-$include "./modules/37_industry/subsectors/input/p37_demFePrcHist_chemicals.cs4r";
+$include "./modules/37_industry/subsectors/input/pm_specFeDem_chemicals.cs4r";
 $offdelim
   /
 ;
-!! HOT FIX
-!! OtherChem is totalChemicals-sum(all other processes)
-!! is duplicate with mrindustry, could maybe be deleted
-p37_demFePrcHist(t,regi,tePrc,opmoPrc,entyFe) = sm_EJ_2_TWa * p37_demFePrcHist(t,regi,tePrc,opmoPrc,entyFe);
-loop(t$(t.val ge 2005 AND t.val le 2020),
-    p37_demFePrcHist(t,regi,"chemOld","standard","fesos")
-    = pm_fedemandInd(t,regi,"feso_chemicals") * sm_EJ_2_TWa
-    - sum((tePrc, opmoPrc)$(NOT sameas(tePrc,"chemOld")), p37_demFePrcHist(t,regi,tePrc,opmoPrc,"fesos"));
-
-    p37_demFePrcHist(t,regi,"chemOld","standard","fehos")
-    = pm_fedemandInd(t,regi,"feli_chemicals") * sm_EJ_2_TWa
-    - sum((tePrc, opmoPrc)$(NOT sameas(tePrc,"chemOld")), p37_demFePrcHist(t,regi,tePrc,opmoPrc,"fehos"));
-
-    p37_demFePrcHist(t,regi,"chemOld","standard","fegas")
-    = (pm_fedemandInd(t,regi,"fega_chemicals")
-    +  pm_fedemandInd(t,regi,"feh2_chemicals")) * sm_EJ_2_TWa
-    - sum((tePrc, opmoPrc)$(NOT sameas(tePrc,"chemOld")), p37_demFePrcHist(t,regi,tePrc,opmoPrc,"fegas"));
-
-    p37_demFePrcHist(t,regi,"chemOld","standard","feels")
-    = (pm_fedemandInd(t,regi,"feelhth_chemicals")
-    +  pm_fedemandInd(t,regi,"feelwlth_chemicals")) * sm_EJ_2_TWa
-    - sum((tePrc, opmoPrc)$(NOT sameas(tePrc,"chemOld")), p37_demFePrcHist(t,regi,tePrc,opmoPrc,"feels"));
-);
-loop((t,regi,tePrc,opmoPrc)$(t.val ge 2005 AND t.val le 2020),
-   IF(pm_outflowPrcHist(t,regi,tePrc,opmoPrc) gt EPS,
-      loop(entyFe,
-        pm_specFeDem(t,regi,entyFe,tePrc,opmoPrc)
-        = p37_demFePrcHist(t,regi,tePrc,opmoPrc,entyFe)
-        / pm_outflowPrcHist(t,regi,tePrc,opmoPrc);
-    );
-  );
+loop((t,tePrc2opmoPrc(tePrc,opmoPrc))$(t.val ge 2005 AND t.val le 2020 AND secInd37_tePrc("chemicals",tePrc)),
+  pm_specFeDem(t,regi,entyFe,tePrc,opmoPrc) = sm_EJ_2_TWa * f37_specFeDem(t,regi,tePrc,opmoPrc,entyFe);
 );
 $endif.cm_subsec_model_chemicals
 
@@ -1138,7 +1063,7 @@ if (cm_startyear eq 2005,
 
     !! 2nd stage tech
     loop(mat2ue(mat,in)$(NOT sameas(in,"ue_chemicals")),
-      p37_matFlowHist(t,regi,mat) = pm_fedemandInd(t,regi,in) / p37_mat2ue(t,regi,mat,in) * p37_ue_share(t,regi,mat,in);
+      p37_matFlowHist(t,regi,mat) = pm_fedemandInd(t,regi,in) / p37_mat2ue(mat,in) * p37_ue_share(t,regi,mat,in);
       loop(tePrc2matOut(tePrc,opmoPrc,mat),
         pm_outflowPrcHist(t,regi,tePrc,opmoPrc) = p37_matFlowHist(t,regi,mat) * p37_teMatShareHist(regi,tePrc,opmoPrc,mat);
       );

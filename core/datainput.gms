@@ -1748,8 +1748,43 @@ $offdelim
 
 pm_fedemandInd(t,regi,in) = f_fedemandInd(t,regi,"%cm_demScen%",in);
 *** data input for industry FE that is no part of the CES tree 
-*** needed for process-based steel implementation, where these items are not part of "in"
+*** needed for process-based industry implementations, where these items are not part of "in"
 pm_fedemandInd(t,regi,ppfen_no_ces_use) = f_fedemandInd(t,regi,"%cm_demScen%",ppfen_no_ces_use);
+
+pm_ueChem(t,regi,all_enty) = 0.;
+$ifthen.cm_subsec_model_chemicals "%cm_subsec_model_chemicals%" == "processes"
+*** process-based chemicals: total chemicals UE is the sum of the UE of the chemical products
+*** (constant mat2ue, material projections for hvc/methanol/ammonia from IEA and for fertilizer from MAgPIE,
+*** OtherChem follows ue_chemicals of f_fedemandInd; calculated in mrindustry: calcAllChemicalUe_2005to2150).
+*** This has to happen in core (before 29_CES_parameters reads pm_fedemandInd as calibration target) and
+*** before the demand scaling below, so that calibration and model use the same (scaled) ue_chemicals.
+Parameter
+  f37_ueChem_materials(tall,all_regi,all_demScen,all_enty) "UE of hvc, methFinal, ammoFinal and otherChem per demand scenario [trn$2017]"
+  /
+$ondelim
+$include "./modules/37_industry/subsectors/input/f37_ueChem_materials.cs4r"
+$offdelim
+  /
+  f37_ueChem_fertilizer(tall,all_regi,all_LU_emi_scen,all_rcp_scen) "UE of fertilizer per land-use scenario and RCP [trn$2017]"
+  /
+$ondelim
+$include "./modules/37_industry/subsectors/input/f37_ueChem_fertilizer.cs4r"
+$offdelim
+  /
+;
+
+pm_ueChem(t,regi,all_enty) = f37_ueChem_materials(t,regi,"%cm_demScen%",all_enty);
+pm_ueChem(t,regi,"fertilizer") = f37_ueChem_fertilizer(t,regi,"%cm_LU_emi_scen%","%cm_rcp_scen%");
+
+loop(t,
+  if(sum(regi, pm_ueChem(t,regi,"fertilizer")) eq 0 OR sum(regi, pm_ueChem(t,regi,"otherChem")) eq 0,
+    display pm_ueChem;
+    abort "pm_ueChem missing for fertilizer or otherChem: check that cm_demScen is available in f37_ueChem_materials.cs4r and the combination of cm_LU_emi_scen and cm_rcp_scen in f37_ueChem_fertilizer.cs4r";
+  );
+);
+
+pm_fedemandInd(t,regi,"ue_chemicals") = sum(all_enty, pm_ueChem(t,regi,all_enty));
+$endif.cm_subsec_model_chemicals
 
 *** RCP-dependent demands in buildings (climate impact)
 Parameter 

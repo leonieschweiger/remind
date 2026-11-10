@@ -3,5 +3,7 @@ p37_steel_secondary_max_share.cs4r
 pm_energy_limit.csv
 p37_chemicals_feedstock_share.cs4r
 pm_outflowPrcHist_chemicals.cs4r
-p37_mat2ue_chemicals.cs4r
-p37_demFePrcHist_chemicals.cs4r
+f37_mat2ue_chemicals.cs4r
+f37_ueChem_materials.cs4r
+f37_ueChem_fertilizer.cs4r
+pm_specFeDem_chemicals.cs4r
