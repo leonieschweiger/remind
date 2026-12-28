@@ -1318,29 +1318,6 @@ $offdelim
 /;
 pm_taxCO2eq(ttot,regi)$(ttot.val le 2020) = fm_taxCO2eqHist(ttot,regi) * sm_DptCO2_2_TDpGtC;
 
-***------ Read in projections for incineration rates of plastic waste---
-*** "incineration rates [fraction]"
-
-parameter f_incinerationShares(ttot,all_regi)         "incineration rate of plastic waste"
-
-$ifthen.PlasticMFA "%cm_PlasticMFA%" == "on"
-/
-$ondelim
-$include "./core/input/f_incinerationSharesMFA.cs4r"
-$offdelim
-/;
-$endif.PlasticMFA
-
-$ifthen.PlasticMFA "%cm_PlasticMFA%" == "off"
-/
-$ondelim
-$include "./core/input/f_incinerationShares.cs4r"
-$offdelim
-/;
-$endif.PlasticMFA
-
-pm_incinerationRate(ttot,all_regi)=f_incinerationShares(ttot,all_regi);
-
 *** some balances are not matching by small amounts;
 *** the differences are cancelled out here!!!
 pm_cesdata(ttot,regi,in,"offset_quantity")$(ttot.val ge 2005)       = 0;

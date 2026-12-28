@@ -46,7 +46,7 @@ teSeCCU2rlf(all_te,rlf)				  "mapping for CCU technologies to grades"
 teCCU2rlf(teSeCCU2rlf)         = YES;
 teCCU2rlf(teCUPrc,"1")         = YES;
 
-enty(enty_ccu3)                = YES;
+enty(enty_ccu39)               = YES;
 te(te_ccu39)                   = YES;
 
 *** EOF ./modules/39_carbonUtilization/off/sets.gms

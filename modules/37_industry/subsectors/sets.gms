@@ -244,10 +244,12 @@ $ifthen.cm_subsec_model_steel "%cm_subsec_model_steel%" == "ces"
 $endif.cm_subsec_model_steel
     feh2_otherInd     . fega_otherInd
 
+$ifthen.cm_subsec_model_chemicals "%cm_subsec_model_chemicals%" == "ces"
     feelhth_chemicals . feli_chemicals
     feelhth_chemicals . feso_chemicals
     feelhth_chemicals . fega_chemicals
     feelhth_chemicals . feh2_chemicals
+$endif.cm_subsec_model_chemicals
 
     feelhth_otherInd  . feli_otherInd
     feelhth_otherInd  . feso_otherInd

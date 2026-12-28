@@ -84,7 +84,9 @@ MacSector(all_enty)  "sectors for which mac curves exist. Some MACs are used for
     n2owaste   "waste (domestic sewage)"
     co2luc     "land use change"
     co2cement  "cement production (only process emissions)"
+$ifthen.cm_subsec_model_chemicals "%cm_subsec_model_chemicals%" == "ces"
     co2chemicals
+$endif.cm_subsec_model_chemicals
 $ifthen.cm_subsec_model_steel "%cm_subsec_model_steel%" == "ces"
     co2steel
 $endif.cm_subsec_model_steel
@@ -236,7 +238,9 @@ emiMac2mac(all_enty,all_enty)            "mapping of emission sources to MACs - 
     co2luc.co2luc
     co2cement_process. co2cement   "process emissions are captured by kiln CCS too"
     co2cement    . co2cement
+$ifthen.cm_subsec_model_chemicals "%cm_subsec_model_chemicals%" == "ces"
     co2chemicals . co2chemicals
+$endif.cm_subsec_model_chemicals
 $ifthen.cm_subsec_model_steel "%cm_subsec_model_steel%" == "ces"
     co2steel     . co2steel
 $endif.cm_subsec_model_steel
@@ -255,7 +259,10 @@ emiMac2sector(all_enty,emi_sectors,sector_types,all_enty)            "mapping of
     (n2ofertin, n2ofertcr, n2ofertsom, n2oanwstc, n2oanwstm, n2oanwstp, n2oagwaste).agriculture.process.n2o
     (n2oforest, n2osavan, n2opeatland).lulucf.process.n2o
 
-    (co2cement_process,co2cement,co2chemicals).indst.process.co2
+    (co2cement_process,co2cement).indst.process.co2
+$ifthen.cm_subsec_model_chemicals "%cm_subsec_model_chemicals%" == "ces"
+    co2chemicals.indst.process.co2
+$endif.cm_subsec_model_chemicals
 $ifthen.cm_subsec_model_steel "%cm_subsec_model_steel%" == "ces"
     co2steel.indst.process.co2
 $endif.cm_subsec_model_steel
