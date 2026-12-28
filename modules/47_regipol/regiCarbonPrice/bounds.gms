@@ -8,33 +8,17 @@
 
 *' @code{extrapage: "00_model_assumptions"}
 
-*' #### Model Bounds in Regipol Module (region-specific bounds with hard-coded regions)
+*' ## Model Bounds in Regipol Module (region-specific bounds with hard-coded regions)
 
 *' These bounds are only active if in 47_regipol module the realization is regiCarbonPrice. They mostly refer 
 *' to region-specific fixings of the model in European subregions to better represent historic or near-term values
 *' or specific policies of regions (e.g. national coal phase-out plans etc.). 
 *'
-*' ##### Bounds for Germany
+*' ### Bounds for Germany
 *'
-*' ###### Bounds for Historic and Near-term Alignment
+*' #### Bounds for Historic and Near-term Alignment
 
-*' ####### Power Sector
-
-$ifThen.tech_bounds_2025 "%cm_tech_bounds_2025%" == "on"
-*' Set bounds for renewable power capacity in 2025 based on recent and historic growth rates
-*' This limits wind and solar PV capacity additions for 2025 in light of recent slow developments as of 2023.
-*' Upper bound is double the historic maximum capacity addition in 2011-2020.
-*' In addition: Limit solar PV capacity to 120 GW in 2025 (2023-2027 average) given that we are at only 76 GW PV in 2023
-loop(regi$(sameAs(regi,"DEU")),
-  vm_deltaCap.up("2025",regi,"windon","1")=2*smax(tall$(tall.val ge 2011 and tall.val le 2020), pm_delta_histCap(tall,regi,"windon"));
-  vm_deltaCap.up("2025",regi,"spv","1")=2*smax(tall$(tall.val ge 2011 and tall.val le 2020), pm_delta_histCap(tall,regi,"spv"));
-
-*' 2025 lower bounds for VRE capacities based on installed capacity by 2024 and recent yearly growth rates
-  vm_cap.lo("2025",regi,"spv","1")=0.096+0.014;
-  vm_cap.lo("2025",regi,"windon","1")=0.062+0.003;
-  vm_cap.lo("2025",regi,"windoff","1")=0.009+0.001;
-);
-$endIf.tech_bounds_2025
+*' #### Power Sector
 
 *' make assumptions on minimum renewable power and heat pump growth for Germany between 2025 and 2030 and distinguish two different scenarios ("Current Policies" and "Optimistic")
 $ifthen.cm_VREminCap_Ger "%cm_VREminCap_Ger%" == "CurrPol"
@@ -64,11 +48,12 @@ vm_capEarlyReti.up('2025',regi,'pc')$(sameAs(regi,"DEU")) = 0.65;
 
 
 *' This aligns 2020 chp capcities for Germany with historic data (AGEB)
-*' most of district heating is provided by CHP plants.
-*' coal share of chp heat output to be between 20-25% of total district heating demand
-*' gas share of chp heat output to be between 50-55% of total district heating demand
-*' bio share of chp heat output to be between 15-25% of total district heating demand
-*' TODO: Historical fixings should be done in the core via input data from mrremind, this still needs to be moved
+*'
+*' * most of district heating is provided by CHP plants.
+*' * coal share of chp heat output to be between 20-25% of total district heating demand
+*' * gas share of chp heat output to be between 50-55% of total district heating demand
+*' * bio share of chp heat output to be between 15-25% of total district heating demand
+*' * TODO: Historical fixings should be done in the core via input data from mrremind, this still needs to be moved
 loop(regi$(sameAs(regi,"DEU")),
     loop(t$(t.val eq 2020),
         vm_cap.lo(t,regi,"coalchp","1")= 0.2
@@ -140,13 +125,13 @@ loop(regi$(sameAs(regi,"DEU")),
     );
 );
 
-*' ####### Carbon Management
+*' #### Carbon Management
 
 *' only start industry carbon capture in Germany by 2030 as status of projects for 2025 unclear,
 *' see IEA CCUS database https://www.iea.org/data-and-statistics/data-tools/ccus-projects-explorer
 vm_emiIndCCS.up(t,regi,emiInd37)$(sameAs(regi,"DEU") AND t.val lt 2030)=0;
 
-*' ###### Bounds for Germany-specific Policies (activated by switches)
+*' #### Bounds for Germany-specific Policies (activated by switches)
 
 *' If c_noPeFosCCDeu = 1 chosen, fossil CCS for energy system technologies (pe2se) is forbidden.   
 vm_emiTeDetail.up(t,regi,peFos,entySe,teFosCCS,"cco2")$((sameas(regi,"DEU")) AND (cm_noPeFosCCDeu = 1)) = 1e-4;
@@ -183,16 +168,16 @@ if (cm_EnSecScen_limit gt 0,
     vm_prodPe.up(t,regi,"pegas")$((t.val ge 2025) AND (sameas(regi,"DEU"))) = cm_EnSecScen_limit * sm_EJ_2_TWa;
 );
 
-*' ##### Bounds for EU subregions
+*' ### Bounds for EU subregions
 
-*' ###### Bounds for historic and near-term Alignment
+*' #### Bounds for historic and near-term Alignment
 
 *' This account for historic coal power developments.
 *' Bounds for UKI region: 2019 capacity = 7TWh, 
 *' capacity factor = 0.6 ->  ~1.35GW -> Assuming no new capacity -> average 2018-2022 = ~ 1GW
 vm_cap.up("2020",regi,"pc","1")$((cm_startyear le 2020) and (sameas(regi,"UKI"))) = 1.3/1000; 
 
-*' ###### Bounds for EU-specific policies (activated by switches)
+*' #### Bounds for EU-specific policies (activated by switches)
 
 *' This accounts for different nuclear power policies that can be chosen for the EU subregions. 
 *' Basic nuclear policies: 
