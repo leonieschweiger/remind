@@ -1045,7 +1045,7 @@ Parameter
   f37_specFeDem(tall,all_regi,all_te,opmoPrc,all_enty) "historic specific FE demand of chemicals routes [EJ/Gt, otherChem: EJ/trn$2017]"
   /
 $ondelim
-$include "./modules/37_industry/subsectors/input/pm_specFeDem_chemicals.cs4r";
+$include "./modules/37_industry/subsectors/input/f37_specFeDem_chemicals.cs4r";
 $offdelim
   /
 ;

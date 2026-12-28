@@ -1759,27 +1759,27 @@ $ifthen.cm_subsec_model_chemicals "%cm_subsec_model_chemicals%" == "processes"
 *** This has to happen in core (before 29_CES_parameters reads pm_fedemandInd as calibration target) and
 *** before the demand scaling below, so that calibration and model use the same (scaled) ue_chemicals.
 Parameter
-  f37_ueChem_materials(tall,all_regi,all_demScen,all_enty) "UE of hvc, methFinal, ammoFinal and otherChem per demand scenario [trn$2017]"
+  f_ueChemMaterials(tall,all_regi,all_demScen,all_enty) "UE of hvc, methFinal, ammoFinal and otherChem per demand scenario [trn$2017]"
   /
 $ondelim
-$include "./modules/37_industry/subsectors/input/f37_ueChem_materials.cs4r"
+$include "./core/input/f_ueChemMaterials.cs4r"
 $offdelim
   /
-  f37_ueChem_fertilizer(tall,all_regi,all_LU_emi_scen,all_rcp_scen) "UE of fertilizer per land-use scenario and RCP [trn$2017]"
+  f_ueChemFertilizer(tall,all_regi,all_LU_emi_scen,all_rcp_scen) "UE of fertilizer per land-use scenario and RCP [trn$2017]"
   /
 $ondelim
-$include "./modules/37_industry/subsectors/input/f37_ueChem_fertilizer.cs4r"
+$include "./core/input/f_ueChemFertilizer.cs4r"
 $offdelim
   /
 ;
 
-pm_ueChem(t,regi,all_enty) = f37_ueChem_materials(t,regi,"%cm_demScen%",all_enty);
-pm_ueChem(t,regi,"fertilizer") = f37_ueChem_fertilizer(t,regi,"%cm_LU_emi_scen%","%cm_rcp_scen%");
+pm_ueChem(t,regi,all_enty) = f_ueChemMaterials(t,regi,"%cm_demScen%",all_enty);
+pm_ueChem(t,regi,"fertilizer") = f_ueChemFertilizer(t,regi,"%cm_LU_emi_scen%","%cm_rcp_scen%");
 
 loop(t,
   if(sum(regi, pm_ueChem(t,regi,"fertilizer")) eq 0 OR sum(regi, pm_ueChem(t,regi,"otherChem")) eq 0,
     display pm_ueChem;
-    abort "pm_ueChem missing for fertilizer or otherChem: check that cm_demScen is available in f37_ueChem_materials.cs4r and the combination of cm_LU_emi_scen and cm_rcp_scen in f37_ueChem_fertilizer.cs4r";
+    abort "pm_ueChem missing for fertilizer or otherChem: check that cm_demScen is available in f_ueChemMaterials.cs4r and the combination of cm_LU_emi_scen and cm_rcp_scen in f_ueChemFertilizer.cs4r";
   );
 );
 
