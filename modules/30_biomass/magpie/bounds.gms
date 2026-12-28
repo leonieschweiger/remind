@@ -8,7 +8,7 @@
 
 *' @code{extrapage: "00_model_assumptions"}
 *** -------------------------------------------------------------
-*'  #### Bounds on 1st generation biomass annual production
+*'  ### Bounds on 1st generation biomass annual production
 *** -------------------------------------------------------------
 *' 1st generation biofuel quantities (from sugar/starch and oil crops) are not
 *' endogenously modeled but follow exogenous trajectories from IEA and FAO data
@@ -27,7 +27,7 @@
 *' bound to enforce matching the historical feedstock quantities. Please note
 *' that the link between capacity additions `vm_deltaCap` and the feedstock
 *' quantities basically follows what happens in the equations `qm_fuel2pe`,
-*' `q_balPe`, `q_transPe2se`, `q_limitCapSe` and `q_cap`. It is a bit
+*' `qm_balPe`, `q_transPe2se`, `q_limitCapSe` and `q_cap`. It is a bit
 *' simplified here, assuming that there is a one to one mapping between PE
 *' (pebios, pebioil) and the respective conversion technologies (bioeths,
 *' biodiesel, respectively), which is currently the case. If this changes in
@@ -85,7 +85,7 @@ if(cm_1stgen_phaseout=1,
 
 
 *** -------------------------------------------------------------
-*' #### Bounds on 2nd generation biomass annual production
+*' ### Bounds on 2nd generation biomass annual production
 *** -------------------------------------------------------------
 
 *** In REMIND there are two grades for fuel extraxtion from pebiolc. The first
@@ -250,11 +250,7 @@ display p30_max_pebiolc_path;
 vm_fuExtr.up(t,regi,"pebiolc","1") = p30_max_pebiolc_path(regi,t) + pm_pedem_res(t,regi,"biotr");
 $endif.bioenergymaxscen
 
-
-*** -------------------------------------------------------------
-*' #### Phase out capacities of bioenergy technologies that use
-*' #### pebiolc as feedstock, if defined in config
-*** -------------------------------------------------------------
+*' Phase out capacities of bioenergy technologies that use pebiolc as feedstock, if defined in config
 if (cm_phaseoutBiolc eq 1,
     loop(t$(t.val ge max(2025, cm_startyear)),
         loop(regi,

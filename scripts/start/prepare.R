@@ -52,7 +52,7 @@ prepare <- function() {
     # list all packages of interest alphabetically here
         tribble(
             ~Package, "data.table", "devtools", "dplyr", "edgeTransport",
-            "flexdashboard", "gdx2", "gdxdt", "gdxrrw", "ggplot2", "gtools",
+            "flexdashboard", "gdx2", "ggplot2", "gtools",
             "lucode2", "luplot", "luscale", "magclass", "magpie4", "methods",
             "mip", "mrtransport", "optparse", "parallel",
             "plotly", "remind2", "reporttransport", "reticulate", "rlang",
@@ -109,6 +109,13 @@ prepare <- function() {
     create_input_for_50_damage_exogenous(as.character(cfg$files2export$start["input_damage.gdx"]))
   }
 
+  # Create input file with exogenous adaptation costs from another run
+  if((cfg$gms$cm_adaCostExogenous == "on") && (!is.na(cfg$files2export$start["input_adaptationCosts.gdx"]))){
+    cat("\nRun scripts/input/create_input_for_53_adaptation_costs.R to create input file with exogenous adaptation costs from another run.\n")
+    source("scripts/input/create_input_for_53_adaptation_costs.R")
+    create_input_for_53_adaptation_costs(as.character(cfg$files2export$start["input_adaptationCosts.gdx"]))
+  }
+
   # Update module paths in GAMS code
   update_modules_embedding()
 
@@ -148,6 +155,11 @@ prepare <- function() {
   ############ download and distribute input data ########
   # check whether the regional resolution and input data revision are outdated and update data if needed
   cfg <- updateInputData(cfg, remindPath = ".")
+
+  # archive the resolved Python environment f_techdata.csv was built from in
+  # the run folder, like renv.lock does for the R environment
+  file.copy("scripts/input/techdata/uv.lock",
+            file.path(cfg$results_folder, "techdata-uv.lock"), overwrite = TRUE)
 
   ############ update information ########################
   # update_info, which regional resolution and input data revision in tmpModelFile
@@ -226,6 +238,11 @@ prepare <- function() {
            paste(from[which(!exist[1:3])], collapse = ', '),
            ' are missing.  Call RSE immediately')
   }
+
+  # $offlisting appears in main.gms but the current process does not let it survive into full.gms
+  # therefore all cs3r/cs4r file contents are dumped directly into the full.lst
+  # to avoid this we add $offlisting manually at $onDelim present at each include of a cs4r/cs3r
+  lucode2::manipulateFile(dumpFilePath, list(c("$onDelim", "$offlisting\n$onDelim"), c("$offDelim", "$offDelim\n$onlisting")), fixed = TRUE)
 
   file.rename(from[exist], to[exist])
 

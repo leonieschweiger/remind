@@ -7,7 +7,7 @@
 *** SOF ./modules/50_damages/KW_SE/datainput.gms
 
 * satisfy dependencies
-$ifi not %downscaleTemperature% == 'CMIP5' abort "module damages=KWLike requires downscaleTemperature=CMIP5";
+$ifi not %downscaleTemperature% == 'CMIP5' abort "module damages=KW_SE requires downscaleTemperature=CMIP5";
 
 ** damage specification
     
@@ -32,7 +32,8 @@ p50_cov_b1_b2 = 1.354e-7;
 
 
 * initialize
-pm_damage(tall,regi) = 1;
+pm_damage(tall,regi) = 0;
+pm_laborBenefit(tall,regi) = 0;
 pm_damageImp(tall,tall2,regi) = 1;
 pm_damageGrowthRate(tall,regi)         = 0;
 pm_damageMarginalT(tall,regi)           = 0;
